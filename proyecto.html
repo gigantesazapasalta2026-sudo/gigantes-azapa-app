@@ -231,8 +231,14 @@ function renderTribute(d){if(!d?.tribute_text)return;tributeTitle.textContent=d.
    detailsSection.style.display='block';return;
  }
 
+ const antapacayTrip=code==='ANTAPACAY2026'&&Array.isArray(d.itinerario_viaje_m14)?d.itinerario_viaje_m14:[];
+ if(antapacayTrip.length){
+   const trip=document.createElement('section');trip.className='card';trip.id='itinerario-viaje-m14';trip.style.marginTop='14px';
+   trip.innerHTML='<h2>🚌 Itinerario de viaje · M14</h2><div style="display:grid;gap:10px">'+antapacayTrip.map(line=>{const v=String(line);if(/^(Viernes|Sábado|Domingo)/.test(v))return '<h3 style="margin:14px 0 2px;color:#b45309">'+esc(v)+'</h3>';if(v.startsWith('Importante:'))return '<p style="background:#fff7ed;padding:12px;border-radius:10px">'+esc(v)+'</p>';const i=v.indexOf(' · ');return i<0?'<p>'+esc(v)+'</p>':'<div style="display:grid;grid-template-columns:minmax(84px,110px) 1fr;gap:8px;padding:9px 0;border-bottom:1px solid #ddd"><strong style="color:#b45309">'+esc(v.slice(0,i))+'</strong><span>'+esc(v.slice(i+3))+'</span></div>'}).join('')+'</div>';
+   detailsSection.parentNode.insertBefore(trip,detailsSection);
+ }
  const hiddenBase=new Set(['headline','summary','tribute_title','tribute_name','tribute_text','tribute_closing','delegation_private_note']);
- const entries=Object.entries(d||{}).filter(([k])=>!hiddenBase.has(k));
+ const entries=Object.entries(d||{}).filter(([k])=>!hiddenBase.has(k)&&!(antapacayTrip.length&&k==='itinerario_viaje_m14'));
  const cards=[];
  for(const [k,v] of entries){
    if(Array.isArray(v)&&v.length)cards.push('<article class="detailCard"><h2>'+esc(labels[k]||humanLabel(k))+'</h2><ul>'+v.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></article>');
