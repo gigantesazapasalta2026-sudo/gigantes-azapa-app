@@ -43,7 +43,7 @@ function initClosure(){
  const list=document.getElementById('closureFields'),editable=['board','superadmin'].includes(role);
  const raw=document.getElementById('pLessons').value,begin=raw.indexOf(closureStart),end=raw.indexOf(closureEnd,begin+closureStart.length);let saved={};
  if(begin>=0&&end>begin){try{saved=JSON.parse(raw.slice(begin+closureStart.length,end).trim())||{}}catch(e){}}
- list.replaceChildren();for(const area of closureAreas){const label=document.createElement('label');label.textContent=area;const input=document.createElement('textarea');input.rows=2;input.dataset.closureArea=area;input.value=typeof saved[area]==='string'?saved[area]:'';input.disabled=!editable;input.placeholder='Resultado, evidencia o motivo por el que no aplica';input.addEventListener('input',closureProgress);label.append(input);list.append(label)}
+ list.replaceChildren();for(const area of closureAreas){const label=document.createElement('label');label.textContent=area;const input=document.createElement('textarea');input.rows=2;input.dataset.closureArea=area;input.value=typeof saved[area]==='string'?saved[area]:'';input.disabled=!editable;input.placeholder='Resultado, evidencia o motivo por el que no aplica';input.addEventListener('input',closureProgress);label.append(input);const evidence=document.createElement('input');evidence.dataset.closureEvidence=area;evidence.placeholder='ID de archivo original en Drive (Biblioteca)';evidence.value=typeof saved._evidence?.[area]==='string'?saved._evidence[area]:'';evidence.disabled=!editable;const link=document.createElement('a');link.textContent='Abrir evidencia en Biblioteca';const sync=()=>{const id=evidence.value.trim();link.hidden=!/^[A-Za-z0-9_-]{10,150}$/.test(id);link.href='biblioteca.html?source='+encodeURIComponent(id)};evidence.addEventListener('input',sync);sync();label.append(evidence,link);list.append(label)}
  document.getElementById('closureApply').disabled=!editable;closureProgress();
 }
 function closureProgress(){const fields=[...document.querySelectorAll('[data-closure-area]')],n=fields.filter(x=>x.value.trim()).length;document.getElementById('closureProgress').textContent=n+' de '+closureAreas.length+' áreas documentadas ('+Math.round(n/closureAreas.length*100)+'%)';}
@@ -51,6 +51,7 @@ function applyClosure(){
  if(!['board','superadmin'].includes(role))return;
  const box=document.getElementById('pLessons'),raw=box.value,begin=raw.indexOf(closureStart),end=raw.indexOf(closureEnd,begin+closureStart.length);
  const data=Object.fromEntries([...document.querySelectorAll('[data-closure-area]')].map(x=>[x.dataset.closureArea,x.value.trim()]));
+ data._evidence=Object.fromEntries([...document.querySelectorAll('[data-closure-evidence]')].filter(x=>x.value.trim()).map(x=>[x.dataset.closureEvidence,x.value.trim()]));if(Object.values(data._evidence).some(x=>!/^[A-Za-z0-9_-]{10,150}$/.test(x))){alert('Revisa los identificadores de evidencia: usa el ID del archivo, no la URL completa.');return;}
  const block=closureStart+'\n'+JSON.stringify(data,null,2)+'\n'+closureEnd;
  box.value=begin>=0&&end>begin?raw.slice(0,begin)+block+raw.slice(end+closureEnd.length):[raw.trim(),block].filter(Boolean).join('\n\n');
  document.getElementById('saveMsg').textContent='Evaluación incorporada al borrador. Guarda el proyecto para conservarla.';
@@ -93,7 +94,7 @@ function reuseEdition(){
  setv("pName",source.name.replace(/\b20\d{2}\b/g,"").trim()+" · nueva edición");
  setv("pType",source.project_type||"other");
  setv("pLocation",source.location||"");
- setv("pObjective","Nueva edición basada en "+source.code+". Revisar objetivos, tareas y aprendizajes del evento anterior antes de confirmar.");
+ setv("pObjective","Nueva edición basada en "+source.code+". Revisar objetivos, tareas y aprendizajes del evento anterior antes de confirmar.");if(confirm('¿Recuperar presupuesto y meta de recaudación anteriores como referencia provisional?')){setv('pBudget',source.budget_target);setv('pFundraising',source.fundraising_target)}if(confirm('¿Incorporar los aprendizajes anteriores como referencia de planificación?')){const raw=source.lessons_learned||'';const begin=raw.indexOf(closureStart),end=raw.indexOf(closureEnd);let recommendation='';if(begin>=0&&end>begin){try{const d=JSON.parse(raw.slice(begin+closureStart.length,end).trim());recommendation=[d['Problemas y aprendizajes'],d['Recomendaciones para la próxima edición']].filter(Boolean).join('\n')}catch(e){}}if(recommendation)setv('pObjective',document.getElementById('pObjective').value+'\nReferencia histórica (validar):\n'+recommendation);else setv('pObjective',document.getElementById('pObjective').value+'\nConsultar memoria histórica de '+source.code+' para validar recomendaciones.')}
  saveMsg.textContent="Borrador sin guardar. Asigna un código único, fechas y responsables. Consulta el historial para recuperar los aprendizajes.";
  document.getElementById("pCode").focus();
 }
