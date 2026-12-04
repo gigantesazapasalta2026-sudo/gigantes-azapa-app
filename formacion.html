@@ -90,7 +90,16 @@ function objectives(p){const parts=[['Técnico',p.technical_objectives],['Tácti
  ]);
  const teamRows=baseRes[0].data||[], plans=baseRes[1].data||[], learningRows=baseRes[2].data||[], fedProject=baseRes[3].data;
  const current=teamRows.filter(function(t){return t.status==='current'});
+function groupedInfantGoals(entries,fields,esc){
+ const norm=v=>String(v||'').trim().replace(/\s+/g,' ');
+ const render=values=>{const filled=values.filter(x=>norm(x.value));if(!filled.length)return '';if(filled.length===entries.length&&filled.every(x=>norm(x.value)===norm(filled[0].value)))return esc(filled[0].value);return filled.map(x=>'<p style="margin:4px 0"><strong>'+esc(x.code)+':</strong> '+esc(x.value)+'</p>').join('');};
+ const summary=render(entries.map(x=>({code:x.t.code,value:x.p?.summary})));
+ return (summary?'<div style="margin:8px 0">'+summary+'</div>':'')+'<dl>'+fields.map(([label,key])=>{const value=render(entries.map(x=>({code:x.t.code,value:x.p?.[key]})));return value?'<dt style="font-size:.78rem;font-weight:850;margin-top:12px">'+esc(label)+'</dt><dd style="margin:3px 0 8px">'+value+'</dd>':''}).join('')+'</dl>';
+}
+ const infants=current.filter(t=>['M10','M12'].includes(t.code)).map(t=>({t,p:plans.find(x=>x.team_id===t.id)})).filter(x=>x.p);
+ const fields=[['Técnico','technical_objectives'],['Táctico','tactical_objectives'],['Físico','physical_objectives'],['Comprensión','cognitive_objectives'],['Valores','values_objectives'],['Seguridad','safety_notes']];
  teams.innerHTML=current.length?current.map(function(t){
+   if(infants.length===2&&['M10','M12'].includes(t.code)){if(t.code!==infants[0].t.code)return '';return '<article class="card team"><span class="badge">Formativo</span><h3>M10 y M12</h3><p><b>Marco formativo infantil</b></p>'+groupedInfantGoals(infants,fields,esc)+'</article>';}
    const p=plans.find(function(x){return x.team_id===t.id});
    return '<article class="card team"><span class="badge">'+esc(t.age_group||'Categoría')+'</span><h3>'+esc(t.name)+'</h3>'+(p?'<p><b>'+esc(p.title)+'</b></p><p>'+esc(p.summary||'')+'</p>'+objectives(p)+(p.safety_notes?'<div class="obj"><b>Seguridad</b><span>'+esc(p.safety_notes)+'</span></div>':''):'<p>El cuerpo técnico está preparando la próxima planificación pública.</p>')+'</article>'
  }).join(''):'<div class="card">Próximamente publicaremos los objetivos por categoría.</div>';
