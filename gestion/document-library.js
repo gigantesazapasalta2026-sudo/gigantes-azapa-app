@@ -171,7 +171,7 @@ async function boot(){
  try{
   await load();
   if(isLibrary){
-    const requested=new URLSearchParams(location.search).get('source');
+    const params=new URLSearchParams(location.search);const query=params.get('q');if(query){document.getElementById('ccDocSearch').value=query;renderLibrary();}const requested=params.get('source');
     if(requested&&validId(requested)){
       const r=bySource.get(requested);
       if(r){
