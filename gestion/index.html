@@ -357,10 +357,18 @@ function giraPriorityCard(){
  if(today>'2027-01-09')return '';
  return '<section class="gira-priority-card"><div><span class="gira-priority-label">EVENTO PRIORITARIO</span><h2>Five Playa 2027 · 8 y 9 de enero</h2><p>Revisa alojamiento, comisiones, auspicios y preinscripciones. La disponibilidad de alojamiento debe confirmarse.</p></div><div class="gira-priority-actions"><a class="btn primary" href="proyectos.html?code=FIVE2027">Abrir proyecto</a><a class="btn secondary" href="proyectos.html?code=FIVE2027&amp;section=comisiones">Comisiones</a><a class="btn secondary" href="sponsors.html">Auspiciadores</a></div></section>';
 }
+function myWorkPanel(){
+ const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ');
+ const name=norm(window.GIGANTES_PROFILE?.display_name);
+ const mine=name?cleanTasks().filter(t=>norm(t.owner)===name).sort(sortOperational):[];
+ const late=mine.filter(t=>dayDelta(t.due)!==null&&dayDelta(t.due)<0);
+ const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ return '<section class="panel" style="margin:14px 0;border-left:4px solid #f36b21"><h2>Mi trabajo pendiente</h2><p>Responsabilidades asignadas a tu nombre de perfil. Las coincidencias se realizan por nombre completo; revisa también las tareas de tu área.</p><div class="overview-strip"><div class="overview-card amber"><strong>'+mine.length+'</strong><span>MIS TAREAS</span></div><div class="overview-card red"><strong>'+late.length+'</strong><span>VENCIDAS</span></div></div>'+ (mine.length?mine.slice(0,8).map(t=>'<div style="padding:10px 0;border-bottom:1px solid #ddd"><b>'+safe(t.title)+'</b><div class="meta">'+safe(t.project)+' · '+safe(t.due)+' · '+safe(t.status)+'</div></div>').join(''):'<p>No se encontraron tareas con tu nombre exacto. Esto no significa que no tengas otras responsabilidades.</p>')+'<p><a href="#" onclick="route=\'tareas\';render();return false">Ver todas las tareas autorizadas</a> · <a href="proyectos.html">Abrir proyectos</a></p></section>';
+}
 function dash(){
  const u=urgentList(),n=nowList(),up=upcomingTasks(),owners=cleanTasks().filter(ownerMissing);
  const events=upcomingProjects();
- return header()+giraPriorityCard()+roleGuide()+
+ return header()+giraPriorityCard()+myWorkPanel()+roleGuide()+
  '<div class="overview-strip"><div class="overview-card red"><strong>'+u.length+'</strong><span>URGENTES</span></div><div class="overview-card amber"><strong>'+n.length+'</strong><span>PARA LOS PRÓXIMOS 7 DÍAS</span></div><div class="overview-card blue"><strong>'+(up.length+events.length)+'</strong><span>LO QUE VIENE</span></div><div class="overview-card gray"><strong>'+owners.length+'</strong><span>SIN RESPONSABLE</span></div></div>'+
  ((db.system?.dq||[]).filter(x=>String(x.severity).toLowerCase()==='high').length?'<div class="notice"><b>⚠ Calidad de datos:</b> hay '+(db.system.dq||[]).filter(x=>String(x.severity).toLowerCase()==='high').length+' observaciones de alta prioridad abiertas. <a href="calidad.html">Revisar calidad</a>.</div>':'')+'<div class="gx-guide"><strong>👋 Comienza aquí</strong><p>No necesitas conocer toda la aplicación. Trabaja siempre en este orden:</p><div class="gx-steps"><div class="gx-step"><b>1. Revisa Urgente</b>Resuelve lo rojo o vencido.</div><div class="gx-step"><b>2. Entra a tu área</b>Presidenta, Tesorería, Jugadores, Proyectos o Eventos.</div><div class="gx-step"><b>3. Guarda evidencia</b>Completa datos y adjunta/consulta documentos.</div><div class="gx-step"><b>4. Cierra y comunica</b>Marca tareas listas y usa impresión/exportación cuando corresponda.</div></div></div><div class="section-heading"><div><h2>Tu tablero de hoy</h2><p>Primero resuelve lo rojo, después lo de esta semana y luego mira lo que viene.</p></div></div>'+
  '<div class="focus-grid">'+
