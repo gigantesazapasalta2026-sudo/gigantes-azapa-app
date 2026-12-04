@@ -121,14 +121,14 @@ main{padding:18px 18px;max-width:1450px;margin:auto}.hero{background:linear-grad
     <div><h1 id="title">Centro de Control</h1><p id="sub">Administración única del Club Gigantes de Azapa</p></div>
 
     <div class="actions" aria-label="Accesos principales">
-      <a class="btn tour-top-button" href="gira-santiago.html" title="Abrir gestión de la gira: programa, hotel y actividades">✈️ Gira Santiago 2026</a>
+      <a class="btn tour-top-button" href="proyectos.html?code=FIVE2027">🏉 Five Playa 2027</a>
       <a class="btn dark" href="guia.html">❓ Ayuda</a>
       <button class="btn primary" type="button" onclick="newTask()">+ Nueva tarea</button>
       <a class="btn secondary" href="../index.html">🌐 Sitio público</a>
       <details class="more-menu"><summary>Herramientas ▾</summary>
         <div class="more-panel">
           <details class="tool-cluster" open>
-            <summary>✈️ Gira Santiago · prioridad</summary>
+            <summary>✈️ Gira Santiago · archivo</summary>
             <a href="gira-santiago.html">📋 Control operativo de la gira</a>
             <a href="delegacion_santiago.html">👥 Delegación y acompañantes</a>
             <a href="vuelos.html">🛫 Vuelos y traslados</a>
@@ -212,23 +212,10 @@ let db=JSON.parse(localStorage.getItem(K)||'null')||seed;
 db.tasks=[];db.projects=[];db.localTasks=[];
 if(!db.localTasks)db.localTasks=[];
 db.funds=db.funds||[];db.clubDocs=db.clubDocs||[];db.fundReqs=db.fundReqs||[];db.legalProfile=db.legalProfile||null;db.inventoryItems=db.inventoryItems||[];db.inventoryBoxes=db.inventoryBoxes||[];db.controlReqs=db.controlReqs||[];db.controlValues=db.controlValues||[];db.system=db.system||{dq:[],notifications:[],responsibilities:[],checklists:[],finance:[],media:[],memberDocs:[]};
-const navGroups=[
- {label:'Ahora',items:[['dash','▦','Resumen','Lo importante al entrar'],['urgente','🔴','Urgente','Lo que requiere atención inmediata'],['ahora','🟠','Qué hacer','Prioridades de los próximos 7 días'],['proximos','🔵','Lo que viene','Hitos, eventos y vencimientos próximos']]},
- {label:'Gestión del club',items:[['administrar','🧭','Administrar club','Centro único de gestión y accesos'],['personas','👥','Registro Maestro','Jugadores, familias, altas, bajas y datos'],['proyectos','🏆','Proyectos','Gira Santiago, Copa FUFY realizada y otros proyectos'],['chile','🇨🇱','Chile Rugby','Fichaje, seguro, EPC y desarrollo'],['finanzas','💰','Finanzas','Resumen financiero del club'],['tesoreria','🧾','Tesorería','Cuotas, pagos, mora y comprobantes'],['proteccion','🛡️','Protección','DS22, NNA y convivencia'],['disciplina','⚖️','Disciplina','Comisión, expedientes y resoluciones']]},
- {label:'Planificación',items:[['fondos','🎯','Fondos','Postulaciones y requisitos'],['inventario','📦','Inventario','Lo que tenemos, falta, cajas y renovación'],['operacion','🧰','Operación','Voluntariado, inventario y actividades'],['desarrollo','📈','Desarrollo','Crecimiento deportivo y Arica Rugby 2030'],['sede','🏟️','Sede','Terreno e infraestructura'],['gobernanza','⚖️','Gobernanza','Estatutos, banco y asambleas']]},
- {label:'Sistema',items:[['mapa','🧭','Mapa 360','Todo lo que existe en la Carpeta Maestra'],['tareas','✓','Todas las tareas','Backlog completo'],['docs','📄','Fuentes oficiales','Qué archivo manda en cada tema'],['archivo','🗄️','Archivo','Historia y respaldos'],['auditoria','✅','Auditoría','Riesgos, seguridad y cierre']]}
-];
+const navGroups=[{"label":"Inicio","items":[["dash","▦","Resumen","Lo importante al entrar"],["urgente","🔴","Urgente","Lo que requiere atención inmediata"],["ahora","🟠","Qué hacer","Prioridades de los próximos 7 días"],["proximos","🔵","Lo que viene","Hitos, eventos y vencimientos próximos"],["tareas","✓","Todas las tareas","Backlog completo"]]},{"label":"Eventos y proyectos","items":[["proyectos","🏆","Proyectos","Eventos activos, planificación e historial"],["operacion","🧰","Operación","Voluntariado, inventario y actividades"],["desarrollo","📈","Desarrollo","Crecimiento deportivo y Arica Rugby 2030"],["sede","🏟️","Sede","Terreno e infraestructura"],["inventario","📦","Inventario","Lo que tenemos, falta, cajas y renovación"]]},{"label":"Personas","items":[["personas","👥","Registro Maestro","Jugadores, familias, altas, bajas y datos"],["chile","🇨🇱","Chile Rugby","Fichaje, seguro, EPC y desarrollo"]]},{"label":"Finanzas","items":[["finanzas","💰","Finanzas","Resumen financiero del club"],["tesoreria","🧾","Tesorería","Cuotas, pagos, mora y comprobantes"],["fondos","🎯","Fondos","Postulaciones y requisitos"]]},{"label":"Biblioteca","items":[["docs","📄","Fuentes oficiales","Qué archivo manda en cada tema"],["archivo","🗄️","Archivo","Historia y respaldos"],["mapa","🧭","Mapa 360","Todo lo que existe en la Carpeta Maestra"]]},{"label":"Administración","items":[["administrar","🧭","Administrar club","Centro único de gestión y accesos"],["gobernanza","⚖️","Gobernanza","Estatutos, banco y asambleas"],["proteccion","🛡️","Protección","DS22, NNA y convivencia"],["disciplina","⚖️","Disciplina","Comisión, expedientes y resoluciones"],["auditoria","✅","Auditoría","Riesgos, seguridad y cierre"]]}];
 const pages=navGroups.flatMap(g=>g.items);
-const eventNav='<div class="nav-feature" aria-label="Actividades destacadas">'+
-  '<div class="nav-label">Prioridad actual</div>'+
-  '<a class="nav-feature-main" href="gira-santiago.html">✈️ <span>Gira Santiago 2026<small>6 al 8 de noviembre · próxima</small></span></a>'+
-  '<details class="nav-accordion" open><summary>Herramientas de la gira ▾</summary><div class="nav-submenu">'+
-  '<a href="gira-santiago.html">📋 Programa y control operativo</a>'+
-  '<a href="delegacion_santiago.html">👥 Delegación completa</a>'+
-  '<a href="vuelos.html">🛫 Vuelos y traslados</a>'+
-  '<a href="../panoramas-santiago.html">🗳️ Panoramas y votaciones</a>'+
-  '</div></details></div>'+
-  '<details class="nav-accordion nav-archive"><summary>🏆 <span>Copa FUFY 2026<small>Realizada · 24 de octubre</small></span><span aria-hidden="true">▾</span></summary>'+
+const eventNav='<div class="nav-feature"><div class="nav-label">Evento prioritario</div><a class="nav-feature-main" href="proyectos.html?code=FIVE2027">🏉 <span>Five Playa 2027<small>8 y 9 de enero</small></span></a></div>';
+const historyNav='<details class="nav-accordion nav-archive"><summary>✈️ Gira Santiago 2026 · archivo</summary><div class="nav-submenu"><a href="gira-santiago.html">Control operativo</a><a href="delegacion_santiago.html">Delegación</a><a href="vuelos.html">Vuelos</a><a href="../panoramas-santiago.html">Panoramas</a></div></details>'+'<details class="nav-accordion nav-archive"><summary>🏆 <span>Copa FUFY 2026<small>Realizada · 24 de octubre</small></span><span aria-hidden="true">▾</span></summary>'+
   '<div class="nav-submenu">'+
   '<a href="fufy.html?v=20261008g">🏉 Control de la Copa</a>'+
   '<a href="fufy-presupuesto.html">💰 Presupuesto · Editar</a>'+
@@ -238,7 +225,7 @@ const eventNav='<div class="nav-feature" aria-label="Actividades destacadas">'+
   '<a href="../fufy-documentos.html">📚 Documentos y bases</a>'+
   '<a href="../fufy.html">🖼️ Memoria pública</a>'+
   '</div></details>';
-nav.innerHTML=eventNav+navGroups.map(g=>'<div class="nav-group"><div class="nav-label">'+g.label+'</div>'+g.items.map(p=>'<button data-r="'+p[0]+'">'+p[1]+' <span>'+p[2]+'</span></button>').join('')+'</div>').join('');
+nav.innerHTML=eventNav+navGroups.map((g,i)=>'<details class="nav-accordion" '+(i===0?'open':'')+'><summary><span>'+g.label+'</span><span aria-hidden="true">▾</span></summary><div class="nav-submenu">'+g.items.map(p=>'<button data-r="'+p[0]+'">'+p[1]+' <span>'+p[2]+'</span></button>').join('')+(i===1?'<a href="proyectos.html">Todos los proyectos e historial</a><a href="eventos.html">Eventos y asistencia</a>':i===2?'<a href="centro-tecnico.html">Entrenadores</a>':i===3?'<a href="sponsors.html">Auspiciadores</a><a href="recaudacion.html">Recaudación</a>':i===4?'<a href="biblioteca.html">Biblioteca del club</a>':'')+'</div></details>').join('')+historyNav;
 let route='dash';
 mobileNavToggle.onclick=()=>{const open=document.querySelector('aside').classList.toggle('nav-open');mobileNavToggle.setAttribute('aria-expanded',String(open))};
 nav.onclick=e=>{const b=e.target.closest('button');if(b){route=b.dataset.r;if(matchMedia('(max-width:760px)').matches){document.querySelector('aside').classList.remove('nav-open');mobileNavToggle.setAttribute('aria-expanded','false')}render()}};
@@ -366,20 +353,9 @@ function roleGuide(){
  return '<div class="gx-guide"><strong>👋 '+esc(name?name+' · '+g.title:g.title)+'</strong><p>La aplicación te muestra un camino simple según tu rol. No necesitas aprender todos los módulos.</p><div class="gx-steps">'+g.steps.map(s=>'<div class="gx-step"><b>'+esc(s[0])+'</b>'+esc(s[1])+'</div>').join('')+'</div></div>'
 }
 function giraPriorityCard(){
- const localDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Santiago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
- const [year,month,day]=localDate.split('-').map(Number);
- const days=Math.round((Date.UTC(2026,10,6)-Date.UTC(year,month-1,day))/86400000);
- if(days < -2)return '';
- const countdown=days>1?'Faltan '+days+' días':days===1?'Comienza mañana':days===0?'Comienza hoy':'Gira en desarrollo';
- return '<section class="gira-priority-card" aria-label="Objetivo principal del club: Gira Santiago 2026">'+
-  '<div><span class="gira-priority-label">✈️ PRIORIDAD ACTUAL · '+countdown+'</span>'+
-  '<h2>Gira Santiago 2026 · 6 al 8 de noviembre</h2>'+
-  '<p>Revisa en un solo lugar a la delegación, el programa deportivo, el alojamiento, los vuelos y los pendientes antes de partir.</p></div>'+
-  '<div class="gira-priority-actions">'+
-  '<a class="btn primary" href="gira-santiago.html">📋 Abrir control de la gira</a>'+
-  '<a class="btn secondary" href="delegacion_santiago.html">👥 Delegación</a>'+
-  '<a class="btn secondary" href="vuelos.html">🛫 Vuelos</a>'+
-  '</div></section>';
+ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Santiago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ if(today>'2027-01-09')return '';
+ return '<section class="gira-priority-card"><div><span class="gira-priority-label">EVENTO PRIORITARIO</span><h2>Five Playa 2027 · 8 y 9 de enero</h2><p>Revisa alojamiento, comisiones, auspicios y preinscripciones. La disponibilidad de alojamiento debe confirmarse.</p></div><div class="gira-priority-actions"><a class="btn primary" href="proyectos.html?code=FIVE2027">Abrir proyecto</a><a class="btn secondary" href="proyectos.html?code=FIVE2027&amp;section=comisiones">Comisiones</a><a class="btn secondary" href="sponsors.html">Auspiciadores</a></div></section>';
 }
 function dash(){
  const u=urgentList(),n=nowList(),up=upcomingTasks(),owners=cleanTasks().filter(ownerMissing);
@@ -401,7 +377,7 @@ function dash(){
  '<a href="tesoreria-v2.html?v=20261003d">💰 Tesorería<small>Cuotas, ingresos, egresos, comprobantes y cierres.</small></a>'+ 
  '<a href="eventos.html">📅 Eventos<small>Calendario, convocatorias y asistencia.</small></a>'+ 
  '<a href="legal.html">⚖️ Carpeta Legal Permanente<small>Ver, descargar, cargar y controlar documentos legales del club.</small></a><a href="biblioteca.html?v=20261003g">📚 Documentos<small>Ver PDF, descargar originales y revisar archivos del club.</small></a>'+ 
- '<a href="gira-santiago.html">✈️ Gira Santiago · prioridad actual<small>Programa, delegación, alojamiento, vuelos y pendientes del 6 al 8 de noviembre.</small></a>'+
+ '<a href="gira-santiago.html">✈️ Gira Santiago · archivo<small>Programa, delegación, alojamiento, vuelos y pendientes del 6 al 8 de noviembre.</small></a>'+
  '<a href="fufy.html">🏆 Copa FUFY · realizada<small>Archivo del torneo del 24 de octubre, presupuesto, resultados y documentación.</small></a>'+
  '<a href="recaudacion.html">🌭 Recaudación<small>Ventas, cierres y rendición.</small></a>'+
  '<a href="album.html">📸 Álbum<small>Fotos y autorizaciones.</small></a>'+
@@ -429,7 +405,7 @@ function administrar(){return header()+
 '<div class="section-heading"><div><h2>Competencia, viajes y operación</h2><p>Gestión deportiva y logística centralizada.</p></div></div>'+
 '<div class="quick">'+
 '<a href="eventos.html">📅 Eventos y asistencia<small>Calendario, convocatorias, asistencia y participación.</small></a>'+ '<a href="centro-tecnico.html">🏉 Centro Técnico<small>Planificación, sesiones, asistencia y supervisión.</small></a>'+ '<a href="asistencia-entrenadores.html">✅ Pase de lista<small>Registro diario y resumen general de asistencia.</small></a>'+ '<a href="plantel-entrenadores.html">👥 Gestión de planteles<small>Altas, bajas, visitantes y traslados por categoría.</small></a>'+ '<a href="mi-entrenamiento.html">🏠 Mi Entrenamiento<small>Inicio unificado para entrenadores.</small></a>'+ '<a href="informe-deportivo.html">📊 Informe deportivo<small>Resultados mensuales por categoría.</small></a>'+ '<a href="auditoria-planteles.html">🔎 Auditoría deportiva<small>Estado de planteles y solicitudes pendientes.</small></a>'+
-'<a href="gira-santiago.html">✈️ Gira Santiago · prioridad<small>Delegación, itinerario, alojamiento, partidos y pendientes.</small></a>'+
+'<a href="gira-santiago.html">✈️ Gira Santiago · archivo<small>Delegación, itinerario, alojamiento, partidos y pendientes.</small></a>'+
 '<a href="fufy.html?v=20261008g">🏆 Copa FUFY · archivo<small>Presupuesto, mesa de control, clubes y documentos de la edición realizada.</small></a>'+
 '<a href="proyectos.html">🏆 Proyectos y giras<small>Metas, hitos, responsables y avance.</small></a>'+
 '<a href="festival-arica-2027.html">🏉 Festival Arica 2027<small>Planificar rugby en pasto, arena y turismo deportivo infantil.</small></a>'+
