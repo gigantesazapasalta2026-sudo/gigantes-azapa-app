@@ -63,11 +63,30 @@ function enhanceLinks(){
  }
 }
 function addNavigation(){if(isLibrary||document.querySelector('.cc-library-entry'))return;const a=node('a','Biblioteca del club','cc-library-entry');a.href=new URL('biblioteca.html',BASE).href;const nav=document.querySelector('aside .nav');if(nav)nav.prepend(a);else document.querySelector('.top .in,.top .topin,header')?.append(a);}
+function fiveLetterPriority(r){
+ if(r.source_code!=='FIVE2027')return 1000;
+ const t=normalize(r.title),number=t.match(/^(\d{2})\s*-/)?.[1];
+ const order={'01':0,'03':1,'02':2,'05':3,'04':4,'06':5,'07':6,'08':7,'09':8,'10':9,'11':10,'12':11};
+ if(number&&Object.prototype.hasOwnProperty.call(order,number))return order[number];
+ if(r.category==='Five 2027 · Solicitudes oficiales')return 20;
+ if(/^6 invitaciones escolares/.test(t)||t.includes('invitacion escolar'))return 30;
+ if(t.startsWith('carta de auspicio'))return 40;
+ if(t.startsWith('40 cartas de auspicio'))return 50;
+ return 35;
+}
+function compareFiveLetters(a,b){
+ const rank=fiveLetterPriority(a)-fiveLetterPriority(b);
+ if(rank)return rank;
+ if(a.source_code!=='FIVE2027'||b.source_code!=='FIVE2027')return 0;
+ const titleA=normalize(a.title).replace(/\s*\(editable\)$/,'').replace(/\s+editable$/,'');
+ const titleB=normalize(b.title).replace(/\s*\(editable\)$/,'').replace(/\s+editable$/,'');
+ return titleA.localeCompare(titleB,'es')||((a.original_ext==='pdf'?0:1)-(b.original_ext==='pdf'?0:1));
+}
 function renderLibrary(reset=false){
  const category=document.getElementById('ccDocCategory'),list=document.getElementById('ccDocList');if(!list)return;
  if(reset){const prior=category.value;category.replaceChildren(new Option('Todas las \u00e1reas',''));[...new Set(records.map(r=>r.category))].sort((a,b)=>a.localeCompare(b,'es')).forEach(c=>category.add(new Option(c,c)));category.value=[...category.options].some(o=>o.value===prior)?prior:'';}
  const q=normalize(document.getElementById('ccDocSearch').value),state=document.getElementById('ccDocState').value;
- const filtered=records.filter(r=>{const stateOk=state==='active'?!r.deleted_at:state==='ready'?(!r.deleted_at&&r.ready):state==='pending'?(!r.deleted_at&&!r.ready):state==='trash'?!!r.deleted_at:true;return (!category.value||r.category===category.value)&&(!q||normalize([r.title,r.original_name,r.category,r.source_code].join(' ')).includes(q))&&stateOk;});
+ const filtered=records.filter(r=>{const stateOk=state==='active'?!r.deleted_at:state==='ready'?(!r.deleted_at&&r.ready):state==='pending'?(!r.deleted_at&&!r.ready):state==='trash'?!!r.deleted_at:true;return (!category.value||r.category===category.value)&&(!q||normalize([r.title,r.original_name,r.category,r.source_code].join(' ')).includes(q))&&stateOk;}).sort(compareFiveLetters);
  const activeDocs=records.filter(r=>r.kind!=='doc'||!r.deleted_at),trashDocs=records.filter(r=>r.kind==='doc'&&r.deleted_at);document.getElementById('ccDocSummary').textContent=activeDocs.filter(r=>r.ready).length+' de '+activeDocs.length+' documentos activos disponibles'+(trashDocs.length?' · '+trashDocs.length+' en papelera':'');
  document.getElementById('ccDocCount').textContent=filtered.length+' resultados';document.getElementById('ccDocUpload').hidden=!ADMIN.includes(profile?.role);document.getElementById('ccDocUpload').disabled=importing;list.replaceChildren();
  for(const r of filtered){const card=node('article',null,'cc-doc-card');if(r.source_code==='FIVE2027'&&!r.deleted_at){card.classList.add('cc-five-letter');card.style.cssText='padding:14px;gap:8px';card.append(node('h2',r.title),node('p',r.original_name.replace(/\.(pdf|docx)$/i,''),'cc-doc-filename'));card.append(actions(r));list.append(card);continue;}card.append(node('div',r.category,'cc-doc-category'),node('h2',r.title));const tags=node('div',null,'cc-doc-tags');if(r.deleted_at)tags.append(node('span','Papelera','cc-tag-trash'));else tags.append(node('span',r.ready?'Cargado en la app':'Pendiente de carga',r.ready?'cc-tag-ready':'cc-tag-pending'));tags.append(node('span',statusText(r),r.source_status==='needs_refresh'?'cc-tag-pending':'cc-tag-neutral'));card.append(tags,node('p',r.original_name,'cc-doc-filename'));if(r.kind==='doc'){card.append(node('p','Versión actual: v'+(Number(r.current_version)||1),'cc-doc-version'));if(r.expires_on){const exp=new Date(r.expires_on+'T12:00:00');const days=Math.ceil((exp-new Date())/86400000);const t=days<0?'Vencido: '+exp.toLocaleDateString('es-CL'):'Vence: '+exp.toLocaleDateString('es-CL')+(days<=Number(r.renewal_notice_days||30)?' · renovación próxima':'');card.append(node('p',t,'cc-doc-date'));}}if(r.deleted_at)card.append(node('p','En papelera desde: '+new Date(r.deleted_at).toLocaleString('es-CL'),'cc-doc-deleted'));else if(r.imported_at)card.append(node('p','Copia incorporada: '+new Date(r.imported_at).toLocaleDateString('es-CL'),'cc-doc-date'));card.append(actions(r));list.append(card);}
