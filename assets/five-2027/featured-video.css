@@ -1,0 +1,14 @@
+/* Reproductor destacado del Five 2027: portada y ficha del evento. */
+.five-featured-video{width:min(100%,300px);margin:0 auto;min-width:0;background:#15191e;border:2px solid #f36b21;border-radius:18px;overflow:hidden;box-shadow:0 12px 40px #0006,0 0 28px #f36b2126;color:#fff;text-align:center;scroll-margin-top:12px}
+.five-featured-video-head{background:linear-gradient(100deg,#a93900,#f36b21);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:9px 12px;font-size:.76rem;font-weight:900;letter-spacing:.06em}
+.five-featured-video-head span:last-child{font-size:.76rem;letter-spacing:0;font-variant-numeric:tabular-nums}
+.five-featured-video video{width:100%;aspect-ratio:9/16;height:auto;display:block;background:#0a0b0d;object-fit:contain;border-radius:0}
+.five-featured-video .five-featured-video-sound{display:block;width:calc(100% - 20px);margin:10px auto 0;padding:11px 9px;border:0;border-radius:9px;background:#f36b21;color:#111820;font:inherit;font-size:.9rem;font-weight:900;cursor:pointer;box-shadow:0 3px 12px #0004;line-height:1.25}
+.five-featured-video .five-featured-video-sound[hidden]{display:none}
+.five-featured-video .five-featured-video-sound:hover{background:#ff994e}
+.five-featured-video .five-featured-video-sound:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.five-featured-video .five-featured-video-help{margin:9px 12px 12px!important;font-size:.75rem!important;line-height:1.35!important;color:#e5e7eb!important;min-height:2.05em}
+.five-map-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:24px;align-items:center}
+.five-map-layout img{width:100%;height:auto;border-radius:12px;display:block;max-width:480px}
+.five-map-layout h3{margin:0 0 8px}
+@media(max-width:680px){.five-featured-video{width:min(100%,275px)}.five-map-layout{grid-template-columns:1fr;gap:14px}.five-map-layout img{margin:auto}}
